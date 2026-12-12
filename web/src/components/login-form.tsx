@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { apiFetch, getErrorMessage, setToken } from "@/lib/api-client";
 
 export function LoginForm() {
   const router = useRouter();
@@ -17,20 +18,21 @@ export function LoginForm() {
     setLoading(true);
     setError(null);
 
-    const res = await fetch("/api/auth/request-otp", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone }),
-    });
-    const data = await res.json();
+    const res = await apiFetch<{ ok: true; phone: string; devCode?: string }>(
+      "/api/auth/request-otp",
+      {
+        method: "POST",
+        body: JSON.stringify({ phone }),
+      }
+    );
     setLoading(false);
 
     if (!res.ok) {
-      setError(data.error ?? "Erreur OTP");
+      setError(getErrorMessage(res.raw, "Erreur OTP"));
       return;
     }
 
-    if (data.devCode) setDevCode(data.devCode);
+    if (res.data?.devCode) setDevCode(res.data.devCode);
     setStep("otp");
   }
 
@@ -39,20 +41,23 @@ export function LoginForm() {
     setLoading(true);
     setError(null);
 
-    const res = await fetch("/api/auth/verify-otp", {
+    const res = await apiFetch<{
+      token: string;
+      needsOnboarding: boolean;
+    }>("/api/auth/verify-otp", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ phone, code }),
     });
-    const data = await res.json();
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error ?? "Code invalide");
+    if (!res.ok || !res.data?.token) {
+      setError(getErrorMessage(res.raw, "Code invalide"));
       return;
     }
 
-    if (data.needsOnboarding) {
+    setToken(res.data.token);
+
+    if (res.data.needsOnboarding) {
       router.push("/onboarding");
     } else {
       router.push("/produits");
@@ -83,7 +88,7 @@ export function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-emerald-700 py-2 text-white hover:bg-emerald-800 disabled:opacity-60"
+            className="w-full rounded-lg bg-emerald-700 py-2 text-white disabled:opacity-60"
           >
             {loading ? "Envoi..." : "Recevoir le code"}
           </button>
@@ -91,25 +96,25 @@ export function LoginForm() {
       ) : (
         <form onSubmit={verifyOtp} className="mt-5 space-y-3">
           {devCode && (
-            <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
               Code dev: <strong>{devCode}</strong>
             </p>
           )}
           <label className="block text-sm">
-            Code OTP (6 chiffres)
+            Code OTP
             <input
               required
               value={code}
               onChange={(e) => setCode(e.target.value)}
               maxLength={6}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 tracking-widest"
+              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2"
             />
           </label>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-emerald-700 py-2 text-white hover:bg-emerald-800 disabled:opacity-60"
+            className="w-full rounded-lg bg-emerald-700 py-2 text-white disabled:opacity-60"
           >
             {loading ? "Vérification..." : "Se connecter"}
           </button>

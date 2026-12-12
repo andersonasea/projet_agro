@@ -1,7 +1,5 @@
 import { ListingForm } from "@/components/listing-form";
-import { requireRole } from "@/lib/auth";
 
-export default async function NouvelleAnnoncePage() {
-  await requireRole(["PRODUCER"]);
+export default function NouvelleAnnoncePage() {
   return <ListingForm />;
 }

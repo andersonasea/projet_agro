@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { clearToken } from "@/lib/api-client";
 
 export function LogoutButton() {
   const router = useRouter();
 
-  async function onLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+  function onLogout() {
+    clearToken();
     router.push("/");
     router.refresh();
   }

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { apiFetch, getErrorMessage } from "@/lib/api-client";
 
 export function ListingForm() {
   const router = useRouter();
@@ -25,20 +26,18 @@ export function ListingForm() {
       imageUrl: String(form.get("imageUrl") || ""),
     };
 
-    const res = await fetch("/api/listings", {
+    const res = await apiFetch<{ listing: { id: string } }>("/api/listings", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error ?? "Erreur publication");
+    if (!res.ok || !res.data?.listing) {
+      setError(getErrorMessage(res.raw, "Erreur publication"));
       return;
     }
 
-    router.push(`/produits/${data.listing.id}`);
+    router.push(`/produits/${res.data.listing.id}`);
     router.refresh();
   }
 

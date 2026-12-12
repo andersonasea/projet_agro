@@ -1,32 +1,63 @@
-import { notFound } from "next/navigation";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { CreateOrderForm } from "@/components/create-order-form";
-import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { StartChatButton } from "@/components/start-chat-button";
+import { apiFetch } from "@/lib/api-client";
 
-type Props = { params: Promise<{ id: string }> };
+type Listing = {
+  id: string;
+  title: string;
+  productType: string;
+  quantity: number;
+  unit: string;
+  priceUsd: number;
+  city: string;
+  description: string | null;
+  seller: {
+    id: string;
+    name: string | null;
+    city: string | null;
+    phone: string | null;
+  };
+};
 
-export default async function ProduitDetailPage({ params }: Props) {
-  const { id } = await params;
-  const user = await getCurrentUser();
+type PublicUser = {
+  id: string;
+  role: string | null;
+};
 
-  const listing = await prisma.listing.findUnique({
-    where: { id },
-    include: { seller: { select: { id: true, name: true, city: true, phone: true } } },
-  });
+export default function ProduitDetailPage() {
+  const params = useParams<{ id: string }>();
+  const [listing, setListing] = useState<Listing | null>(null);
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!listing || !listing.active) notFound();
+  useEffect(() => {
+    const id = params.id;
+    if (!id) return;
 
-  const paidOrder =
-    user &&
-    (await prisma.order.findFirst({
-      where: {
-        listingId: listing.id,
-        buyerId: user.id,
-        status: { in: ["PAID", "PREPARING", "DELIVERED", "CONFIRMED", "CLOSED"] },
-      },
-    }));
+    apiFetch<{ listing: Listing }>(`/api/listings/${id}`).then((res) => {
+      if (!res.ok || !res.data?.listing) {
+        setError("Annonce introuvable");
+        return;
+      }
+      setListing(res.data.listing);
+    });
 
-  const canSeePhone = user?.role === "ADMIN" || !!paidOrder;
+    apiFetch<{ user: PublicUser }>("/api/auth/me").then((res) => {
+      setUser(res.ok ? res.data?.user ?? null : null);
+    });
+  }, [params.id]);
+
+  if (error) {
+    return <p className="text-stone-600">{error}</p>;
+  }
+
+  if (!listing) {
+    return <p className="text-stone-600">Chargement...</p>;
+  }
 
   return (
     <article className="rounded-2xl border bg-white p-6 shadow-sm">
@@ -36,11 +67,15 @@ export default async function ProduitDetailPage({ params }: Props) {
       <dl className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-stone-500">Quantité disponible</dt>
-          <dd>{listing.quantity} {listing.unit}</dd>
+          <dd>
+            {listing.quantity} {listing.unit}
+          </dd>
         </div>
         <div>
           <dt className="text-stone-500">Prix</dt>
-          <dd>{listing.priceUsd.toFixed(2)} USD / {listing.unit}</dd>
+          <dd>
+            {listing.priceUsd.toFixed(2)} USD / {listing.unit}
+          </dd>
         </div>
         <div>
           <dt className="text-stone-500">Ville</dt>
@@ -53,7 +88,7 @@ export default async function ProduitDetailPage({ params }: Props) {
         <div className="sm:col-span-2">
           <dt className="text-stone-500">Contact</dt>
           <dd>
-            {canSeePhone
+            {listing.seller.phone
               ? listing.seller.phone
               : "Numéro masqué jusqu'au paiement de la commande (anti-contournement)."}
           </dd>
@@ -61,7 +96,18 @@ export default async function ProduitDetailPage({ params }: Props) {
       </dl>
 
       {user?.role === "BUYER" && (
-        <CreateOrderForm listingId={listing.id} maxQuantity={listing.quantity} />
+        <>
+          <StartChatButton listingId={listing.id} />
+          <CreateOrderForm listingId={listing.id} maxQuantity={listing.quantity} />
+        </>
+      )}
+      {!user && (
+        <p className="mt-4 text-sm text-stone-600">
+          <a href="/connexion" className="text-emerald-800 underline">
+            Connecte-toi
+          </a>{" "}
+          pour contacter le vendeur ou commander.
+        </p>
       )}
     </article>
   );

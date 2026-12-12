@@ -1,13 +1,27 @@
-import Link from "next/link";
-import { prisma } from "@/lib/db";
+"use client";
 
-export default async function HomePage() {
-  const listings = await prisma.listing.findMany({
-    where: { active: true },
-    orderBy: { createdAt: "desc" },
-    take: 6,
-    include: { seller: { select: { name: true, city: true } } },
-  });
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api-client";
+
+type Listing = {
+  id: string;
+  title: string;
+  productType: string;
+  quantity: number;
+  unit: string;
+  city: string;
+  priceUsd: number;
+};
+
+export default function HomePage() {
+  const [listings, setListings] = useState<Listing[]>([]);
+
+  useEffect(() => {
+    apiFetch<{ listings: Listing[] }>("/api/listings").then((res) => {
+      setListings((res.data?.listings ?? []).slice(0, 6));
+    });
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -50,7 +64,9 @@ export default async function HomePage() {
             </Link>
           ))}
           {listings.length === 0 && (
-            <p className="text-stone-600">Aucune annonce pour le moment. Lance le seed ou publie une offre.</p>
+            <p className="text-stone-600">
+              Aucune annonce pour le moment. Démarre l&apos;API puis lance le seed.
+            </p>
           )}
         </div>
       </section>

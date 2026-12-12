@@ -1,9 +1,46 @@
-import Link from "next/link";
-import { getCurrentUser } from "@/lib/auth";
-import { LogoutButton } from "@/components/logout-button";
+"use client";
 
-export async function SiteHeader() {
-  const user = await getCurrentUser();
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { LogoutButton } from "@/components/logout-button";
+import { AUTH_CHANGED_EVENT, apiFetch, getToken } from "@/lib/api-client";
+
+type PublicUser = {
+  id: string;
+  phone: string;
+  name: string | null;
+  role: string | null;
+};
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [user, setUser] = useState<PublicUser | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadUser() {
+      if (!getToken()) {
+        if (active) setUser(null);
+        return;
+      }
+
+      const res = await apiFetch<{ user: PublicUser }>("/api/auth/me");
+      if (!active) return;
+      setUser(res.ok ? res.data?.user ?? null : null);
+    }
+
+    loadUser();
+    window.addEventListener(AUTH_CHANGED_EVENT, loadUser);
+    window.addEventListener("focus", loadUser);
+
+    return () => {
+      active = false;
+      window.removeEventListener(AUTH_CHANGED_EVENT, loadUser);
+      window.removeEventListener("focus", loadUser);
+    };
+  }, [pathname]);
 
   return (
     <header className="border-b border-emerald-900/10 bg-white/90 backdrop-blur">
@@ -24,9 +61,14 @@ export async function SiteHeader() {
             </Link>
           )}
           {user && (
-            <Link href="/commandes" className="text-stone-700 hover:text-emerald-800">
-              Commandes
-            </Link>
+            <>
+              <Link href="/messages" className="text-stone-700 hover:text-emerald-800">
+                Messages
+              </Link>
+              <Link href="/commandes" className="text-stone-700 hover:text-emerald-800">
+                Commandes
+              </Link>
+            </>
           )}
           {user?.role === "ADMIN" && (
             <Link href="/admin" className="text-stone-700 hover:text-emerald-800">

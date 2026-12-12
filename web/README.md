@@ -1,42 +1,37 @@
-# AgroConnect RDC — MVP Web
+# AgroConnect RDC — Frontend Web
 
-Application web Next.js pour connecter producteurs et acheteurs en RDC.
+Frontend Next.js qui consomme l'API Express (`../backend`).
 
-## Démarrage local
+## Démarrage
 
 ```bash
+# Terminal 1 — Postgres + API
+cd ..
+docker compose up -d postgres
+cd backend
+npm install
+npm run db:push
+npm run db:seed
+npm run dev
+
+# Terminal 2 — Web
 cd web
 npm install
-npx prisma db push
-npm run db:seed
+cp .env.example .env
 npm run dev
 ```
 
-Ouvre [http://localhost:3000](http://localhost:3000).
+- Web: http://localhost:3000
+- API: http://localhost:4000
 
-## Comptes de démo (seed)
+## Comptes de démo (seed API)
 
 - Producteur: `+243900000001`
 - Acheteur: `+243900000002`
 - Admin: `+243900000003`
 
-En développement, le code OTP s'affiche à l'écran après demande de connexion.
+En développement, le code OTP s'affiche à l'écran.
 
-## Fonctionnalités MVP implémentées
+## Variable d'environnement
 
-- Auth OTP téléphone + onboarding rôle
-- Catalogue produits + recherche
-- Publication annonce (producteur)
-- Commande + statuts
-- Paiement Mobile Money simulé (endpoint prêt pour intégration réelle)
-- Commission plateforme calculée à la commande
-- Masquage contact vendeur avant paiement
-- Admin minimal (stats + commandes)
-
-## Variables d'environnement
-
-Copie `.env.example` vers `.env` et adapte:
-
-- `DATABASE_URL` (SQLite en dev, PostgreSQL en prod)
-- `SESSION_SECRET`
-- `PLATFORM_COMMISSION_RATE` (ex: `0.06`)
+- `NEXT_PUBLIC_API_URL=http://localhost:4000`

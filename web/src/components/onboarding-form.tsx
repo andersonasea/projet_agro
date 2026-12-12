@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { apiFetch, getErrorMessage, setToken } from "@/lib/api-client";
 
 export function OnboardingForm() {
   const router = useRouter();
@@ -17,19 +18,23 @@ export function OnboardingForm() {
     setLoading(true);
     setError(null);
 
-    const res = await fetch("/api/auth/onboarding", {
+    const res = await apiFetch<{ token: string }>("/api/auth/onboarding", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, role, city, province: province || undefined }),
+      body: JSON.stringify({
+        name,
+        role,
+        city,
+        province: province || undefined,
+      }),
     });
-    const data = await res.json();
     setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error ?? "Erreur profil");
+    if (!res.ok || !res.data?.token) {
+      setError(getErrorMessage(res.raw, "Erreur profil"));
       return;
     }
 
+    setToken(res.data.token);
     router.push(role === "PRODUCER" ? "/produits/nouveau" : "/produits");
     router.refresh();
   }

@@ -2,38 +2,46 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { apiFetch, getErrorMessage } from "@/lib/api-client";
 import type { OrderStatus } from "@/lib/types";
 
 type Props = {
   orderId: string;
   status: string;
   role: "BUYER" | "PRODUCER" | "ADMIN";
+  onUpdated?: () => void;
 };
 
-export function OrderActions({ orderId, status, role }: Props) {
+export function OrderActions({ orderId, status, role, onUpdated }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   async function pay() {
     setLoading(true);
-    const res = await fetch(`/api/orders/${orderId}/pay`, { method: "POST" });
-    const data = await res.json();
+    const res = await apiFetch<{ message?: string }>(`/api/orders/${orderId}/pay`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
     setLoading(false);
-    setMessage(data.message ?? (res.ok ? "Paiement effectué" : data.error));
+    setMessage(
+      res.ok
+        ? res.data?.message ?? "Paiement effectué"
+        : getErrorMessage(res.raw, "Erreur paiement")
+    );
+    onUpdated?.();
     router.refresh();
   }
 
   async function updateStatus(nextStatus: OrderStatus) {
     setLoading(true);
-    const res = await fetch(`/api/orders/${orderId}/status`, {
+    const res = await apiFetch(`/api/orders/${orderId}/status`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: nextStatus }),
     });
-    const data = await res.json();
     setLoading(false);
-    setMessage(res.ok ? "Statut mis à jour" : data.error);
+    setMessage(res.ok ? "Statut mis à jour" : getErrorMessage(res.raw, "Erreur statut"));
+    onUpdated?.();
     router.refresh();
   }
 

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { apiFetch, getErrorMessage } from "@/lib/api-client";
 
 type Props = {
   listingId: string;
@@ -19,16 +20,14 @@ export function CreateOrderForm({ listingId, maxQuantity }: Props) {
     setLoading(true);
     setError(null);
 
-    const res = await fetch("/api/orders", {
+    const res = await apiFetch("/api/orders", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ listingId, quantity }),
     });
-    const data = await res.json();
     setLoading(false);
 
     if (!res.ok) {
-      setError(data.error ?? "Erreur commande");
+      setError(getErrorMessage(res.raw, "Erreur commande"));
       return;
     }
 

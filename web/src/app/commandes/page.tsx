@@ -1,26 +1,66 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { OrderActions } from "@/components/order-actions";
-import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { apiFetch } from "@/lib/api-client";
 
-export default async function CommandesPage() {
-  const user = await requireUser();
+type Order = {
+  id: string;
+  quantity: number;
+  totalUsd: number;
+  status: string;
+  commissionUsd: number | null;
+  buyerId: string;
+  sellerId: string;
+  listing: {
+    title: string;
+    unit: string;
+  };
+};
 
-  const orders = await prisma.order.findMany({
-    where: {
-      OR: [{ buyerId: user.id }, { sellerId: user.id }],
-    },
-    include: { listing: true },
-    orderBy: { createdAt: "desc" },
-  });
+type PublicUser = {
+  id: string;
+  role: string | null;
+};
+
+export default function CommandesPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function load() {
+    setLoading(true);
+    const me = await apiFetch<{ user: PublicUser }>("/api/auth/me");
+    if (!me.ok || !me.data?.user) {
+      router.push("/connexion");
+      return;
+    }
+    setUser(me.data.user);
+
+    const res = await apiFetch<{ orders: Order[] }>("/api/orders");
+    setOrders(res.data?.orders ?? []);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (loading) {
+    return <p className="text-stone-600">Chargement...</p>;
+  }
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Mes commandes</h1>
       {orders.map((order) => {
         const role =
-          order.buyerId === user.id
+          order.buyerId === user?.id
             ? "BUYER"
-            : order.sellerId === user.id
+            : order.sellerId === user?.id
               ? "PRODUCER"
               : "ADMIN";
 
@@ -41,7 +81,12 @@ export default async function CommandesPage() {
                   </p>
                 )}
               </div>
-              <OrderActions orderId={order.id} status={order.status} role={role} />
+              <OrderActions
+                orderId={order.id}
+                status={order.status}
+                role={role}
+                onUpdated={load}
+              />
             </div>
           </div>
         );
