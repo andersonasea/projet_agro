@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { apiFetch, getErrorMessage, setToken } from "@/lib/api-client";
+import { apiFetch, getErrorMessage, isDemoMode, setToken } from "@/lib/api-client";
 
 export function LoginForm() {
   const router = useRouter();
@@ -69,8 +69,17 @@ export function LoginForm() {
     <div className="mx-auto w-full max-w-md rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-sm">
       <h1 className="text-xl font-semibold text-emerald-900">Connexion</h1>
       <p className="mt-1 text-sm text-stone-600">
-        Authentification par téléphone (OTP). En dev, le code s&apos;affiche à l&apos;écran.
+        {isDemoMode()
+          ? "Mode démo : utilise un compte ci-dessous, puis le code 123456."
+          : "Authentification par téléphone (OTP). En dev, le code s'affiche à l'écran."}
       </p>
+      {isDemoMode() && (
+        <ul className="mt-3 space-y-1 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">
+          <li>Producteur : +243900000001</li>
+          <li>Acheteur : +243900000002</li>
+          <li>Admin : +243900000003</li>
+        </ul>
+      )}
 
       {step === "phone" ? (
         <form onSubmit={requestOtp} className="mt-5 space-y-3">

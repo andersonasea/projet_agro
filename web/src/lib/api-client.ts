@@ -1,5 +1,11 @@
+import { handleDemoRequest } from "./demo-api";
+
 const TOKEN_KEY = "agro_token";
 export const AUTH_CHANGED_EVENT = "agro-auth-changed";
+
+export function isDemoMode() {
+  return process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+}
 
 export function getApiBaseUrl() {
   return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -46,13 +52,17 @@ export async function apiFetch<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<{ ok: boolean; status: number; data: T | null; raw: unknown }> {
+  const token = getToken();
+  if (isDemoMode()) {
+    return handleDemoRequest<T>(path, options, token);
+  }
+
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
-  const token = getToken();
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }

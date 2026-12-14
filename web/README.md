@@ -1,37 +1,37 @@
 # AgroConnect RDC — Frontend Web
 
-Frontend Next.js qui consomme l'API Express (`../backend`).
+Frontend Next.js. Deux modes :
 
-## Démarrage
+- **Démo (sans backend)** : données dans le navigateur
+- **API réelle** : Express + PostgreSQL (`../backend`)
+
+## Mode démo (recommandé pour présenter)
 
 ```bash
-# Terminal 1 — Postgres + API
-cd ..
-docker compose up -d postgres
-cd backend
-npm install
-npm run db:push
-npm run db:seed
-npm run dev
-
-# Terminal 2 — Web
 cd web
 npm install
-cp .env.example .env
+# .env : NEXT_PUBLIC_DEMO_MODE=true
 npm run dev
 ```
 
-- Web: http://localhost:3000
-- API: http://localhost:4000
+Ouvre [http://localhost:3000](http://localhost:3000). L’API n’est pas nécessaire.
 
-## Comptes de démo (seed API)
+Comptes :
 
-- Producteur: `+243900000001`
-- Acheteur: `+243900000002`
-- Admin: `+243900000003`
+- Producteur : `+243900000001`
+- Acheteur : `+243900000002`
+- Admin : `+243900000003`
+- OTP : `123456`
 
-En développement, le code OTP s'affiche à l'écran.
+Les données restent dans `localStorage`. Pour tout réinitialiser, vide le stockage du site dans le navigateur.
 
-## Variable d'environnement
+## Mode API (production / dev complet)
 
-- `NEXT_PUBLIC_API_URL=http://localhost:4000`
+Dans `.env` :
+
+```
+NEXT_PUBLIC_DEMO_MODE="false"
+NEXT_PUBLIC_API_URL="http://localhost:4000"
+```
+
+Puis démarre Postgres + `backend` (`npm run dev`) et le web.
