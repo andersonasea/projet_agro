@@ -45,7 +45,10 @@ export function SiteHeader() {
   return (
     <header className="border-b border-emerald-900/10 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="font-semibold text-emerald-800">
+        <Link href="/" className="flex items-center gap-2 font-semibold text-emerald-800">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-700 text-white">
+            🌾
+          </span>
           AgroConnect RDC
         </Link>
         <nav className="flex flex-wrap items-center gap-3 text-sm">

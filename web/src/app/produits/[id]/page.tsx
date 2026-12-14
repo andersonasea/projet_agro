@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { CreateOrderForm } from "@/components/create-order-form";
 import { StartChatButton } from "@/components/start-chat-button";
 import { apiFetch } from "@/lib/api-client";
+import { productCover, productEmoji } from "@/lib/product-visual";
 
 type Listing = {
   id: string;
@@ -59,10 +60,19 @@ export default function ProduitDetailPage() {
     return <p className="text-stone-600">Chargement...</p>;
   }
 
+  const cover = productCover(listing.title, listing.productType);
+
   return (
-    <article className="rounded-2xl border bg-white p-6 shadow-sm">
-      <p className="text-sm uppercase text-emerald-700">{listing.productType}</p>
-      <h1 className="mt-1 text-2xl font-semibold">{listing.title}</h1>
+    <article className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+      <div className="relative h-56 bg-emerald-100 sm:h-72">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cover} alt={listing.title} className="h-full w-full object-cover" />
+        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-sm text-emerald-800">
+          {productEmoji(listing.title, listing.productType)} {listing.productType}
+        </span>
+      </div>
+      <div className="p-6">
+      <h1 className="text-2xl font-semibold">{listing.title}</h1>
       <p className="mt-3 text-stone-700">{listing.description ?? "Pas de description."}</p>
       <dl className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
         <div>
@@ -109,6 +119,7 @@ export default function ProduitDetailPage() {
           pour contacter le vendeur ou commander.
         </p>
       )}
+      </div>
     </article>
   );
 }

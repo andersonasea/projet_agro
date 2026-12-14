@@ -1,4 +1,4 @@
-const STORE_KEY = "agro_demo_store_v1";
+const STORE_KEY = "agro_demo_store_v2";
 
 export type DemoUser = {
   id: string;
@@ -113,7 +113,7 @@ function seedStore(): DemoStore {
         sellerId: PRODUCER_ID,
         createdAt: new Date().toISOString(),
       },
-      {
+        {
         id: "demo-listing-bananes",
         title: "Bananes plantain",
         productType: "Fruits",
@@ -122,6 +122,34 @@ function seedStore(): DemoStore {
         priceUsd: 0.5,
         city: "Goma",
         description: "Qualité marché, disponible immédiatement.",
+        imageUrl: null,
+        active: true,
+        sellerId: PRODUCER_ID,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "demo-listing-manioc",
+        title: "Manioc frais",
+        productType: "Tubercules",
+        quantity: 300,
+        unit: "kg",
+        priceUsd: 0.35,
+        city: "Goma",
+        description: "Manioc de saison, idéal pour marchés et restaurants.",
+        imageUrl: null,
+        active: true,
+        sellerId: PRODUCER_ID,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "demo-listing-oignons",
+        title: "Oignons rouges",
+        productType: "Légumes",
+        quantity: 80,
+        unit: "kg",
+        priceUsd: 1.1,
+        city: "Goma",
+        description: "Oignons fermes, stockés à l'abri de l'humidité.",
         imageUrl: null,
         active: true,
         sellerId: PRODUCER_ID,

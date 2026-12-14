@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { HowItWorks } from "@/components/how-it-works";
+import { ListingCard } from "@/components/listing-card";
 import { apiFetch } from "@/lib/api-client";
+import { HERO_IMAGE } from "@/lib/product-visual";
 
 type Listing = {
   id: string;
@@ -24,22 +27,44 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-3xl bg-gradient-to-br from-emerald-800 to-emerald-600 p-8 text-white">
-        <h1 className="text-3xl font-bold">Connecter producteurs et acheteurs</h1>
-        <p className="mt-2 max-w-2xl text-emerald-50">
-          MVP web-first pour réduire les pertes de produits périssables en RDC, avec paiement
-          intégré et suivi de commande.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/produits" className="rounded-full bg-white px-4 py-2 text-emerald-800">
-            Voir les produits
-          </Link>
-          <Link href="/connexion" className="rounded-full border border-white/70 px-4 py-2">
-            Se connecter
-          </Link>
+    <div className="space-y-10">
+      <section className="relative overflow-hidden rounded-3xl text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={HERO_IMAGE}
+          alt="Champs agricoles"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-900/75 to-emerald-800/40" />
+        <div className="relative p-8 sm:p-12">
+          <p className="text-sm font-medium uppercase tracking-wide text-emerald-200">
+            Marketplace agro · RDC
+          </p>
+          <h1 className="mt-2 max-w-xl text-3xl font-bold sm:text-4xl">
+            Vendre la récolte avant qu’elle ne se perde
+          </h1>
+          <p className="mt-3 max-w-xl text-emerald-50">
+            AgroConnect met en relation producteurs et acheteurs : publier, discuter,
+            payer et livrer localement, surtout pour les produits périssables.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/produits"
+              className="rounded-full bg-white px-5 py-2.5 font-medium text-emerald-800"
+            >
+              Voir les produits
+            </Link>
+            <Link
+              href="/connexion"
+              className="rounded-full border border-white/70 px-5 py-2.5"
+            >
+              Se connecter
+            </Link>
+          </div>
         </div>
       </section>
+
+      <HowItWorks />
 
       <section>
         <div className="mb-4 flex items-center justify-between">
@@ -50,22 +75,11 @@ export default function HomePage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {listings.map((listing) => (
-            <Link
-              key={listing.id}
-              href={`/produits/${listing.id}`}
-              className="rounded-2xl border bg-white p-4 shadow-sm transition hover:border-emerald-300"
-            >
-              <p className="text-xs uppercase tracking-wide text-emerald-700">{listing.productType}</p>
-              <h3 className="mt-1 font-medium">{listing.title}</h3>
-              <p className="mt-2 text-sm text-stone-600">
-                {listing.quantity} {listing.unit} · {listing.city}
-              </p>
-              <p className="mt-2 font-semibold text-emerald-800">{listing.priceUsd.toFixed(2)} USD</p>
-            </Link>
+            <ListingCard key={listing.id} {...listing} />
           ))}
           {listings.length === 0 && (
             <p className="text-stone-600">
-              Aucune annonce pour le moment. Démarre l&apos;API puis lance le seed.
+              Aucune annonce pour le moment. Publie une offre ou lance le mode démo.
             </p>
           )}
         </div>
